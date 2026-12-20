@@ -12,7 +12,7 @@ async function call(args: Record<string, unknown>, deps = makeDeps()) {
   }
 }
 
-const basic = { to: ["a@example.com"], subject: "Weekly pulse", body: "This week's pulse." };
+const basic = { to: "a@example.com", subject: "Weekly pulse", body: "This week's pulse." };
 
 describe("gmail_create_draft", () => {
   it("saves a draft and sends nothing", async () => {
@@ -32,14 +32,14 @@ describe("gmail_create_draft", () => {
     expect(deps.email.drafts[0]?.toString()).toContain("Subject: Weekly pulse");
   });
 
-  it("accepts a single address as a string", async () => {
-    const { result, structured } = await call({ ...basic, to: "a@example.com" });
+  it("accepts several addresses separated by commas", async () => {
+    const { result, structured } = await call({ ...basic, to: "a@example.com, b@example.com" });
     expect(result.isError).toBeFalsy();
-    expect(structured.to).toEqual(["a@example.com"]);
+    expect(structured.to).toEqual(["a@example.com", "b@example.com"]);
   });
 
   it("rejects a bad address without creating a draft", async () => {
-    const { result, deps } = await call({ ...basic, to: ["not an address"] });
+    const { result, deps } = await call({ ...basic, to: "not an address" });
     expect(result.isError).toBe(true);
     expect(deps.email.drafts).toHaveLength(0);
   });

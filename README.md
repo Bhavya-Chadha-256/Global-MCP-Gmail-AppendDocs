@@ -200,7 +200,7 @@ Every result contains a human-readable `text` block **and** `structuredContent` 
 
 ### `gmail_create_draft`
 
-Saves a message as a draft in the authorised account. Nothing is sent. Arguments: `to` (1-50 addresses), `subject`, `body`, and `body_format` (`text` or `html`). Returns `draft_id` and `message_id`. Recipient domain rules apply as for sending. Not retried on an ambiguous network error, so a draft is never created twice.
+Saves a message as a draft in the authorised account. Nothing is sent. Arguments: `to` (one address, or up to 50 separated by commas), `subject`, `body`, and `body_format` (`text` or `html`). Returns `draft_id` and `message_id`. Recipient domain rules apply as for sending. Not retried on an ambiguous network error, so a draft is never created twice.
 
 ### `gmail_send_email`
 
