@@ -3,6 +3,7 @@
 A [Model Context Protocol](https://modelcontextprotocol.io) server that lets any MCP-compatible agent:
 
 1. **Send email** from your Gmail account (`gmail_send_email`).
+1. **Save a Gmail draft** without sending it (`gmail_create_draft`).
 2. **Append text** to the end of an existing Google Doc (`gdocs_append_text`).
 3. **Check authorization** (`google_auth_status`).
 
@@ -82,6 +83,7 @@ Requires Node.js 20 or newer. To run from a checkout instead of npm: `npm ci && 
 | Scope | Why |
 |-------|-----|
 | `https://www.googleapis.com/auth/gmail.send` | Send only. The server cannot read, search or delete mail. |
+| `https://www.googleapis.com/auth/gmail.compose` | Create drafts for `gmail_create_draft`. Adding this scope means re-running `auth` once. |
 | `https://www.googleapis.com/auth/documents` | Edit existing Docs. (`drive.file` is not enough: it only covers files the app created or the user opened through it.) |
 | `openid`, `email` | Non-sensitive. Used only to learn which account was authorized, since `gmail.send` cannot read the Gmail profile. |
 
@@ -195,6 +197,10 @@ The HTTP server is stateless: each POST gets a fresh MCP session, while rate lim
 ## Tools
 
 Every result contains a human-readable `text` block **and** `structuredContent` matching the tool's declared `outputSchema`. Input schemas are flat JSON Schema (no `oneOf`, `anyOf`, `allOf` or `$ref`), so function-calling implementations such as Gemini's handle them.
+
+### `gmail_create_draft`
+
+Saves a message as a draft in the authorised account. Nothing is sent. Arguments: `to` (1-50 addresses), `subject`, `body`, and `body_format` (`text` or `html`). Returns `draft_id` and `message_id`. Recipient domain rules apply as for sending. Not retried on an ambiguous network error, so a draft is never created twice.
 
 ### `gmail_send_email`
 

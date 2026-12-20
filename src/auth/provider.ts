@@ -1,10 +1,11 @@
 import type { OAuth2Client } from "google-auth-library";
 
 export const GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send";
+export const GMAIL_COMPOSE_SCOPE = "https://www.googleapis.com/auth/gmail.compose";
 export const DOCS_SCOPE = "https://www.googleapis.com/auth/documents";
 
 /** The only API scopes this server ever needs (§9.1). */
-export const API_SCOPES = [GMAIL_SEND_SCOPE, DOCS_SCOPE];
+export const API_SCOPES = [GMAIL_SEND_SCOPE, GMAIL_COMPOSE_SCOPE, DOCS_SCOPE];
 
 export const AUTH_COMMAND = "npx -y gmail-gdocs-mcp auth";
 
