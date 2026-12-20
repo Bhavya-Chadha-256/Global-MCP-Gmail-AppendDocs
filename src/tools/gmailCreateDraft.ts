@@ -8,7 +8,9 @@ import { normalizeEmailInput } from "./gmailSendEmail.js";
 export const GMAIL_CREATE_DRAFT = "gmail_create_draft";
 
 export const gmailCreateDraftInput = {
-  to: z.array(z.string()).describe("Recipient email addresses (1-50), e.g. [\"alice@example.com\"]. Bare addresses only."),
+  to: z
+    .union([z.array(z.string()), z.string()])
+    .describe("Recipient email addresses (1-50), e.g. [\"alice@example.com\"], or a single address. Bare addresses only."),
   subject: z.string().describe("Subject line, 1-998 characters, single line (no line breaks)."),
   body: z.string().describe("Message body, up to 500 KB. Plain text, or HTML when body_format is \"html\"."),
   body_format: z
@@ -30,7 +32,8 @@ type Input = z.infer<z.ZodObject<typeof gmailCreateDraftInput>>;
 
 export async function handleGmailCreateDraft(deps: ToolDeps, args: Input) {
   return runTool(GMAIL_CREATE_DRAFT, deps.logger, async (log) => {
-    const email = normalizeEmailInput({ ...args, dry_run: false }, deps.config.policy.maxAttachmentBytes);
+    const to = typeof args.to === "string" ? [args.to] : args.to;
+    const email = normalizeEmailInput({ ...args, to, dry_run: false }, deps.config.policy.maxAttachmentBytes);
     log.recipient_domains = [...new Set(email.to.map(emailDomain))];
     deps.policy.checkRecipients(email);
     const from = await deps.email.getFromAddress();

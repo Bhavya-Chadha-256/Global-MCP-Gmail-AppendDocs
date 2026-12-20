@@ -32,6 +32,12 @@ describe("gmail_create_draft", () => {
     expect(deps.email.drafts[0]?.toString()).toContain("Subject: Weekly pulse");
   });
 
+  it("accepts a single address as a string", async () => {
+    const { result, structured } = await call({ ...basic, to: "a@example.com" });
+    expect(result.isError).toBeFalsy();
+    expect(structured.to).toEqual(["a@example.com"]);
+  });
+
   it("rejects a bad address without creating a draft", async () => {
     const { result, deps } = await call({ ...basic, to: ["not an address"] });
     expect(result.isError).toBe(true);
