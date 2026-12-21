@@ -8,6 +8,7 @@ import { GoogleDocsService } from "./services/gdocs.js";
 import { GmailService } from "./services/gmail.js";
 import type { ToolDeps } from "./tools/common.js";
 import { registerGdocsAppendText } from "./tools/gdocsAppendText.js";
+import { registerGmailCreateDraft } from "./tools/gmailCreateDraft.js";
 import { registerGmailSendEmail } from "./tools/gmailSendEmail.js";
 import { registerGoogleAuthStatus } from "./tools/googleAuthStatus.js";
 
@@ -34,10 +35,11 @@ export function createDefaultDeps(config: Config, logger: Logger): ToolDeps {
   };
 }
 
-/** Builds an McpServer with exactly the three tools registered. Cheap; HTTP mode creates one per request. */
+/** Builds an McpServer with exactly the four tools registered. Cheap; HTTP mode creates one per request. */
 export function createMcpServer(deps: ToolDeps): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION }, { instructions: INSTRUCTIONS });
   registerGmailSendEmail(server, deps);
+  registerGmailCreateDraft(server, deps);
   registerGdocsAppendText(server, deps);
   registerGoogleAuthStatus(server, deps);
   return server;

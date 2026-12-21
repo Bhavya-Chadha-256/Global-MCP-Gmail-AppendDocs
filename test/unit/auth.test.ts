@@ -34,9 +34,10 @@ describe("TokenStore", () => {
 });
 
 describe("OAuth", () => {
-  it("requests only gmail.send, documents, openid and email", () => {
+  it("requests only gmail.send, gmail.compose, documents, openid and email", () => {
     expect(OAUTH_SCOPES).toEqual([
       "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.compose",
       "https://www.googleapis.com/auth/documents",
       "openid",
       "email",

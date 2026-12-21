@@ -63,7 +63,7 @@ function parseProtocolLines(stdout: string): RpcMessage[] {
 function assertResponses(messages: RpcMessage[]) {
   const byId = new Map(messages.map((m) => [m.id, m]));
   expect(byId.get(1)?.result?.serverInfo?.name).toBe("gmail-gdocs-mcp");
-  expect(byId.get(2)?.result?.tools).toHaveLength(3);
+  expect(byId.get(2)?.result?.tools).toHaveLength(4);
   expect(byId.get(3)?.result?.structuredContent).toMatchObject({ authorized: false });
   expect(byId.get(4)?.result?.structuredContent).toMatchObject({ status: "dry_run" });
   expect(byId.get(5)?.result).toMatchObject({ isError: true, structuredContent: { error: { code: "AUTH_REQUIRED" } } });

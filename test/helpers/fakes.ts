@@ -8,7 +8,7 @@ import { silentLogger } from "../../src/logger.js";
 import { Policy } from "../../src/policy/index.js";
 import { createMcpServer } from "../../src/server.js";
 import type { DocsApi } from "../../src/services/gdocs.js";
-import type { EmailSender, GmailSendResult } from "../../src/services/gmail.js";
+import type { EmailSender, GmailDraftResult, GmailSendResult } from "../../src/services/gmail.js";
 import type { ToolDeps } from "../../src/tools/common.js";
 
 export function makeConfig(env: Record<string, string> = {}): Config {
@@ -38,7 +38,11 @@ export function authorizedStatus(): AuthStatus {
     authorized: true,
     auth_mode: "oauth",
     email: "me@example.com",
-    scopes: ["https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/documents"],
+    scopes: [
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.compose",
+      "https://www.googleapis.com/auth/documents",
+    ],
     token_expires_at: "2026-10-22T14:03:00Z",
   };
 }
@@ -54,6 +58,12 @@ export class FakeEmailSender implements EmailSender {
     if (this.error) throw this.error;
     this.sent.push(raw);
     return { id: "18f3c0ffee", threadId: "18f3c0ffee" };
+  }
+  drafts: Buffer[] = [];
+  async createDraftRaw(raw: Buffer): Promise<GmailDraftResult> {
+    if (this.error) throw this.error;
+    this.drafts.push(raw);
+    return { draftId: "r-123draft", messageId: "18f3d0beef" };
   }
 }
 

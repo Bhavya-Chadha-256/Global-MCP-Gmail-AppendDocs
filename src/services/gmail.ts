@@ -12,11 +12,19 @@ export interface GmailSendResult {
   requestId?: string;
 }
 
+export interface GmailDraftResult {
+  draftId: string;
+  messageId: string;
+  requestId?: string;
+}
+
 /** What the tool layer needs from Gmail; mocked in tests. */
 export interface EmailSender {
   /** Authenticated account address, cached after the first lookup. */
   getFromAddress(): Promise<string | undefined>;
   sendRaw(raw: Buffer): Promise<GmailSendResult>;
+  /** Saves the message as a draft. Nothing is sent. */
+  createDraftRaw(raw: Buffer): Promise<GmailDraftResult>;
 }
 
 /**
@@ -64,6 +72,27 @@ export class GmailService implements EmailSender {
       const mapped = mapGoogleError(err, { api: "gmail", accountEmail });
       if (mapped.code === "AUTH_REQUIRED") this.auth.invalidate();
       this.logger.debug("gmail send failed", { error_code: mapped.code, google_request_id: mapped.googleRequestId });
+      throw mapped;
+    }
+  }
+
+  async createDraftRaw(raw: Buffer): Promise<GmailDraftResult> {
+    const authClient = await this.auth.getClient("gmail");
+    const gmail = google.gmail({ version: "v1", auth: authClient, retry: false });
+    const accountEmail = await this.getFromAddress();
+    try {
+      // Like a send, a draft that may already exist is not retried on an ambiguous network error.
+      const res = await withRetry(
+        () => gmail.users.drafts.create({ userId: "me", requestBody: { message: { raw: raw.toString("base64url") } } }),
+        { ...this.retry, allowAmbiguousNetwork: false },
+      );
+      const draftId = res.data.id;
+      if (!draftId) throw new ToolError("UPSTREAM_ERROR", "Gmail accepted the request but returned no draft id.");
+      return { draftId, messageId: res.data.message?.id ?? "", requestId: googleRequestId(res.headers) };
+    } catch (err) {
+      const mapped = mapGoogleError(err, { api: "gmail", accountEmail });
+      if (mapped.code === "AUTH_REQUIRED") this.auth.invalidate();
+      this.logger.debug("gmail draft failed", { error_code: mapped.code, google_request_id: mapped.googleRequestId });
       throw mapped;
     }
   }

@@ -75,7 +75,7 @@ describe("HTTP transport (§9.4, §16.8)", () => {
       new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { Authorization: `Bearer ${TOKEN}` } } }),
     );
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(["gdocs_append_text", "gmail_send_email", "google_auth_status"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["gdocs_append_text", "gmail_create_draft", "gmail_send_email", "google_auth_status"]);
     const result = await client.callTool({
       name: "gmail_send_email",
       arguments: { to: ["a@example.com"], subject: "Hi", body: "x", dry_run: true },

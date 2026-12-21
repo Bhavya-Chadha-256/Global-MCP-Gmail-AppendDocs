@@ -31,7 +31,7 @@ describe("tools/list (§5, §16.2)", () => {
   afterAll(() => close());
 
   it("returns exactly the three tools", () => {
-    expect(tools.map((t) => t.name).sort()).toEqual(["gdocs_append_text", "gmail_send_email", "google_auth_status"]);
+    expect(tools.map((t) => t.name).sort()).toEqual(["gdocs_append_text", "gmail_create_draft", "gmail_send_email", "google_auth_status"]);
   });
 
   it("uses client-safe tool names", () => {
